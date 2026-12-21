@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: postgres-standby-bootstrap
+  namespace: postgres-lab
+  labels:
+    app: postgres-standby-bootstrap
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  containers:
+    - name: bootstrap
+      image: postgres:18.7-bookworm
+      imagePullPolicy: IfNotPresent
+      # Do not start PostgreSQL or run the image's initialization entrypoint.
+      command: ["/bin/sh", "-c", "exec sleep infinity"]
+      env:
+        - name: PGDATA
+          value: /var/lib/postgresql/18/docker
+      volumeMounts:
+        - name: standby-data
+          mountPath: /var/lib/postgresql
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
+  volumes:
+    - name: standby-data
+      persistentVolumeClaim:
+        claimName: data-postgres-1

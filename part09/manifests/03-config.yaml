@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: patroni-settings
+  namespace: patroni-lab
+data:
+  patroni.yml: |
+    scope: pg-ha
+    kubernetes:
+      labels:
+        app: patroni
+      scope_label: cluster-name
+      role_label: postgres-role
+      leader_label_value: primary
+      follower_label_value: replica
+      use_endpoints: false
+      bypass_api_service: false
+
+    restapi:
+      listen: 0.0.0.0:8008
+
+    watchdog:
+      mode: "off"
+
+    bootstrap:
+      dcs:
+        ttl: 30
+        loop_wait: 5
+        retry_timeout: 10
+        maximum_lag_on_failover: 1048576
+        check_timeline: true
+        synchronous_mode: false
+        failsafe_mode: false
+        postgresql:
+          use_pg_rewind: true
+          use_slots: true
+          parameters:
+            wal_level: replica
+            hot_standby: "on"
+            max_wal_senders: 10
+            max_replication_slots: 10
+            wal_log_hints: "on"
+            password_encryption: scram-sha-256
+            max_slot_wal_keep_size: 256MB
+            unix_socket_directories: /var/run/postgresql
+          pg_hba:
+            - local all all peer
+            - host all all 127.0.0.1/32 scram-sha-256
+            - host replication replicator 127.0.0.1/32 scram-sha-256
+            - host all all 10.244.0.0/16 scram-sha-256
+            - host replication replicator 10.244.0.0/16 scram-sha-256
+      initdb:
+        - encoding: UTF8
+        - data-checksums
+
+    postgresql:
+      listen: 0.0.0.0:5432
+      data_dir: /var/lib/postgresql/18/docker
+      bin_dir: /usr/lib/postgresql/18/bin
+      pgpass: /var/lib/postgresql/.pgpass
+      remove_data_directory_on_rewind_failure: false
+      remove_data_directory_on_diverged_timelines: false
+

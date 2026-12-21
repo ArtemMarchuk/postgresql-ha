@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: patroni-headless
+  namespace: patroni-lab
+spec:
+  clusterIP: None
+  selector:
+    app: patroni
+    cluster-name: pg-ha
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+    - name: restapi
+      port: 8008
+      targetPort: restapi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-primary
+  namespace: patroni-lab
+spec:
+  type: ClusterIP
+  selector:
+    app: patroni
+    cluster-name: pg-ha
+    postgres-role: primary
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres

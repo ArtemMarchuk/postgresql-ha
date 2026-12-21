@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+<title id="title">Deployment і StatefulSet для PostgreSQL</title>
+<desc id="desc">Порівняння взаємозамінних Pod Deployment із stateful Pod-ами StatefulSet, які мають стабільні імена та окремі PVC.</desc>
+<rect width="1280" height="720" fill="#fff"/>
+<style>
+.title{font:700 30px Arial,sans-serif;fill:#172b43}.section{font:700 23px Arial,sans-serif;fill:#1c3854}.head{font:700 18px Arial,sans-serif;fill:#203b55}.body{font:15px Arial,sans-serif;fill:#4b6075}.small{font:14px Arial,sans-serif;fill:#52677d}.bad{fill:#fff5eb;stroke:#c58a47;stroke-width:2}.good{fill:#edf7f0;stroke:#4d9467;stroke-width:2}.neutral{fill:#f4f7fb;stroke:#7790a8;stroke-width:2}.line{fill:none;stroke:#657b91;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3z" fill="#657b91"/></marker></defs>
+<text x="640" y="48" text-anchor="middle" class="title">Deployment vs StatefulSet: модель керування PostgreSQL</text>
+<rect x="45" y="85" width="570" height="560" rx="20" fill="#fffaf5" stroke="#d5b18b" stroke-width="2"/>
+<rect x="665" y="85" width="570" height="560" rx="20" fill="#f6fbf7" stroke="#8db69a" stroke-width="2"/>
+<text x="330" y="128" text-anchor="middle" class="section">Deployment</text>
+<text x="950" y="128" text-anchor="middle" class="section">StatefulSet</text>
+<rect x="205" y="158" width="250" height="62" rx="12" class="neutral"/>
+<text x="330" y="195" text-anchor="middle" class="head">Deployment</text>
+<path d="M330 220 V255 M170 255 H490 M170 255 V285 M490 255 V285" class="line"/>
+<rect x="80" y="285" width="180" height="82" rx="12" class="bad"/>
+<text x="170" y="318" text-anchor="middle" class="head">Pod random suffix</text>
+<text x="170" y="344" text-anchor="middle" class="small">postgres-...-a1b2</text>
+<rect x="400" y="285" width="180" height="82" rx="12" class="bad"/>
+<text x="490" y="318" text-anchor="middle" class="head">Pod random suffix</text>
+<text x="490" y="344" text-anchor="middle" class="small">postgres-...-c3d4</text>
+<path d="M170 367 V405 H330 V430 M490 367 V405 H330" class="line" marker-end="url(#arr)"/>
+<rect x="195" y="430" width="270" height="75" rx="12" class="bad"/>
+<text x="330" y="460" text-anchor="middle" class="head">Один PVC у шаблоні</text>
+<text x="330" y="485" text-anchor="middle" class="small">не створює claim на кожен Pod</text>
+<text x="330" y="555" text-anchor="middle" class="body">Немає ordinal identity</text>
+<text x="330" y="582" text-anchor="middle" class="body">Немає автоматичного PVC per replica</text>
+<rect x="825" y="158" width="250" height="62" rx="12" class="neutral"/>
+<text x="950" y="195" text-anchor="middle" class="head">StatefulSet</text>
+<path d="M950 220 V255 M790 255 H1110 M790 255 V285 M950 255 V285 M1110 255 V285" class="line"/>
+<rect x="705" y="285" width="170" height="82" rx="12" class="good"/>
+<text x="790" y="318" text-anchor="middle" class="head">postgres-0</text>
+<text x="790" y="344" text-anchor="middle" class="small">стабільне ім'я</text>
+<rect x="865" y="285" width="170" height="82" rx="12" class="good"/>
+<text x="950" y="318" text-anchor="middle" class="head">postgres-1</text>
+<text x="950" y="344" text-anchor="middle" class="small">стабільне ім'я</text>
+<rect x="1025" y="285" width="170" height="82" rx="12" class="good"/>
+<text x="1110" y="318" text-anchor="middle" class="head">postgres-2</text>
+<text x="1110" y="344" text-anchor="middle" class="small">стабільне ім'я</text>
+<path d="M790 367 V405 M950 367 V405 M1110 367 V405" class="line" marker-end="url(#arr)"/>
+<rect x="715" y="405" width="150" height="75" rx="12" class="good"/>
+<text x="790" y="435" text-anchor="middle" class="head">PVC-0</text>
+<text x="790" y="460" text-anchor="middle" class="small">volume-0</text>
+<rect x="875" y="405" width="150" height="75" rx="12" class="good"/>
+<text x="950" y="435" text-anchor="middle" class="head">PVC-1</text>
+<text x="950" y="460" text-anchor="middle" class="small">volume-1</text>
+<rect x="1035" y="405" width="150" height="75" rx="12" class="good"/>
+<text x="1110" y="435" text-anchor="middle" class="head">PVC-2</text>
+<text x="1110" y="460" text-anchor="middle" class="small">volume-2</text>
+<text x="950" y="555" text-anchor="middle" class="body">Стабільні ordinal-імена</text>
+<text x="950" y="582" text-anchor="middle" class="body">Окремий PVC через volumeClaimTemplates</text>
+<text x="640" y="685" text-anchor="middle" class="small">StatefulSet організує ідентичність і сховище, але сам не налаштовує PostgreSQL replication або failover.</text>
+</svg>

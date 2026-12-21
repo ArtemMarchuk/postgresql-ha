@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+<title id="title">Життєвий цикл Pod і збереження даних</title>
+<desc id="desc">Deployment створює Pod. Pod використовує PVC, який посилається на PV і локальне сховище вузла. Після видалення Pod Deployment створює новий Pod, що підключає той самий PVC.</desc>
+<rect width="1200" height="560" fill="#ffffff"/>
+<style>
+.title{font-family:Arial,sans-serif;font-size:27px;font-weight:700;fill:#172b43}
+.head{font-family:Arial,sans-serif;font-size:20px;font-weight:700;fill:#19344e}
+.body{font-family:Arial,sans-serif;font-size:16px;fill:#4b6075}
+.note{font-family:Arial,sans-serif;font-size:15px;fill:#354b62}
+.node{fill:#f5f8fc;stroke:#66819b;stroke-width:2}
+.pod{fill:#eaf7ef;stroke:#3b8a5a;stroke-width:2}
+.warn{fill:#fff7e8;stroke:#bd8734;stroke-width:2}
+.arrow{fill:none;stroke:#53677d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0 L0 6 L9 3 z" fill="#53677d"/></marker></defs>
+<text x="600" y="48" text-anchor="middle" class="title">Життєвий цикл Pod і збереження даних</text>
+<rect x="40" y="82" width="1120" height="420" rx="20" fill="#fbfdff" stroke="#a8b8c8" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="68" y="115" class="body">Kubernetes · namespace: postgres-lab</text>
+<rect x="75" y="165" width="220" height="105" rx="14" class="node"/>
+<text x="185" y="205" text-anchor="middle" class="head">Deployment</text>
+<text x="185" y="235" text-anchor="middle" class="body">replicas: 1</text>
+<path d="M295 218 H365" class="arrow" marker-end="url(#arrow)"/>
+<rect x="365" y="165" width="220" height="105" rx="14" class="pod"/>
+<text x="475" y="205" text-anchor="middle" class="head">Pod A</text>
+<text x="475" y="235" text-anchor="middle" class="body">PostgreSQL process</text>
+<path d="M585 218 H655" class="arrow" marker-end="url(#arrow)"/>
+<rect x="655" y="165" width="205" height="105" rx="14" class="node"/>
+<text x="757" y="205" text-anchor="middle" class="head">PVC / PV</text>
+<text x="757" y="235" text-anchor="middle" class="body">persistent volume</text>
+<path d="M860 218 H920" class="arrow" marker-end="url(#arrow)"/>
+<rect x="920" y="165" width="190" height="105" rx="14" class="node"/>
+<text x="1015" y="205" text-anchor="middle" class="head">Storage</text>
+<text x="1015" y="235" text-anchor="middle" class="body">node-local</text>
+<path d="M475 270 V340" class="arrow" marker-end="url(#arrow)"/>
+<rect x="365" y="340" width="220" height="95" rx="14" class="warn"/>
+<text x="475" y="377" text-anchor="middle" class="head">Pod A видалено</text>
+<text x="475" y="405" text-anchor="middle" class="body">Deployment бачить deficit</text>
+<path d="M585 387 H655" class="arrow" marker-end="url(#arrow)"/>
+<rect x="655" y="340" width="205" height="95" rx="14" class="pod"/>
+<text x="757" y="377" text-anchor="middle" class="head">Pod B створено</text>
+<text x="757" y="405" text-anchor="middle" class="body">той самий PVC</text>
+<path d="M757 340 V305 H757 V270" class="arrow" marker-end="url(#arrow)"/>
+<text x="600" y="475" text-anchor="middle" class="note">Pod змінюється; дані залишаються у volume, доки доступне саме сховище.</text>
+</svg>

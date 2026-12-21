@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+<title id="title">PostgreSQL у Kubernetes — Part 01</title><desc id="desc">Service selects PostgreSQL Pod; Pod references PVC bound to a cluster-scoped PV backed by local node storage. Addresses are from the demonstration.</desc>
+<defs><marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#52677d"/></marker></defs>
+<rect width="1200" height="900" fill="#fff"/>
+<g font-family="Arial, sans-serif" fill="#172b42">
+<text x="60" y="58" font-size="34" font-weight="700">PostgreSQL у Kubernetes</text>
+<text x="60" y="88" font-size="19" fill="#52677d">Part 01 · Deployment, Service та постійне сховище</text>
+<rect x="60" y="115" width="1080" height="720" rx="20" fill="#f8fafc" stroke="#8da2b8" stroke-width="2"/>
+<text x="90" y="151" font-size="23" font-weight="700">Kubernetes · pg-ha-lab</text>
+<rect x="90" y="175" width="1020" height="465" rx="14" fill="#fff" stroke="#9aa9b8" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="115" y="207" font-size="19" fill="#52677d">Namespace: postgres-lab</text>
+<g stroke-width="2">
+<rect x="120" y="232" width="570" height="105" rx="12" fill="#eaf2fc" stroke="#7396c0"/>
+<rect x="120" y="385" width="570" height="110" rx="12" fill="#e8f5ef" stroke="#5a9b83"/>
+<rect x="120" y="543" width="570" height="72" rx="12" fill="#fff5e5" stroke="#c19a54"/>
+<rect x="120" y="690" width="570" height="105" rx="12" fill="#fff5e5" stroke="#c19a54"/>
+<rect x="770" y="232" width="310" height="105" rx="12" fill="#f0f3f8" stroke="#9aa9b8"/>
+<rect x="770" y="385" width="310" height="110" rx="12" fill="#f0f3f8" stroke="#9aa9b8"/>
+<rect x="770" y="690" width="310" height="105" rx="12" fill="#f0f3f8" stroke="#9aa9b8"/>
+</g>
+<g font-size="22" font-weight="700"><text x="145" y="263">Service · postgres-demo</text><text x="145" y="416">Pod · PostgreSQL</text><text x="145" y="571">PVC · postgres-data</text><text x="145" y="721">PersistentVolume</text><text x="795" y="263">Deployment</text><text x="795" y="416">ReplicaSet</text><text x="795" y="721">Local storage</text></g>
+<g font-size="18" fill="#52677d"><text x="145" y="290">ClusterIP: 10.96.105.196:5432</text><text x="145" y="315">selector: app=postgres-demo</text><text x="145" y="443">Pod IP: 10.244.2.3 · TCP 5432</text><text x="145" y="468">Node: pg-ha-lab-worker · Ready 1/1</text><text x="145" y="596">2 GiB · ReadWriteOnce · Bound</text><text x="145" y="748">StorageClass: local-path · Bound</text><text x="145" y="773">Reclaim Policy: Delete</text><text x="795" y="290">postgres-demo</text><text x="795" y="315">Керує ReplicaSet</text><text x="795" y="443">postgres-demo-76ddf98b64</text><text x="795" y="468">Підтримує один Pod</text><text x="795" y="748">pg-ha-lab-worker</text><text x="795" y="773">Дані PostgreSQL</text></g>
+<g stroke="#52677d" stroke-width="2.2" fill="none" marker-end="url(#a)"><path d="M405 337V385"/><path d="M405 495V543"/><path d="M405 615V690"/><path d="M925 337V385"/><path d="M770 440H690"/><path d="M690 742H770"/></g>
+<g font-size="15" fill="#52677d"><text x="420" y="366">TCP / вибір Pod</text><text x="420" y="525">посилання на PVC</text><text x="420" y="670">Binding</text><text x="706" y="429">керує</text><text x="706" y="731">дані</text></g>
+<text x="90" y="862" font-size="17" fill="#52677d">IP-адреси наведено з конкретного запуску стенда; після повторного розгортання вони можуть змінитися.</text>
+</g></svg>
