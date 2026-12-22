@@ -167,7 +167,7 @@ kubectl --context kind-pg-patroni-lab auth can-i delete nodes --as=system:servic
 - `pg_hba` окремо дозволяє SCRAM replication connection для `127.0.0.1/32`: Patroni 4.1.6 використовує локальне replication-з'єднання, щоб визначити timeline і LSN кандидата перед promotion;
 - remove_data_directory_on_rewind_failure=false та remove_data_directory_on_diverged_timelines=false — не дозволяємо автоматично видаляти старий PGDATA при невдалому rewind.
 
-Після bootstrap редагування bootstrap.dcs у файлі не змінить діючу конфігурацію в DCS. Для цього призначені patronictl edit-config або REST API. Файл локальної конфігурації та динамічна конфігурація DCS — різні речі.
+Після bootstrap редагування `bootstrap.dcs` у файлі не змінить діючу конфігурацію в DCS. Це стосується і списку `postgresql.pg_hba`: повторний `kubectl apply` оновить ConfigMap `patroni-settings`, але вже створений кластер продовжить використовувати стару dynamic configuration з DCS. Для чинного кластера використовуйте `patronictl edit-config` або REST API; для disposable-стенда виконайте чисту перебудову. Така поведінка описана в [Patroni — Bootstrap configuration](https://patroni.readthedocs.io/en/latest/yaml_configuration.html#bootstrap-configuration).
 
 Лабораторні паролі опубліковані в Secret лише для відтворення стенда. REST API має Basic auth для небезпечних операцій; HTTP без TLS, а Secret у репозиторії — не production-підхід. Не відкривайте TCP 8008 назовні.
 
@@ -217,7 +217,31 @@ kubectl --context kind-pg-patroni-lab -n patroni-lab get configmap pg-ha-leader 
 kubectl --context kind-pg-patroni-lab -n patroni-lab get configmap pg-ha-config -o yaml
 ~~~
 
-Конкретні анотації можуть змінюватися. У ConfigMap pg-ha знайдіть leader та інформацію про поновлення ключа; у pg-ha-config — динамічну конфігурацію. Не редагуйте ці ресурси вручну.
+Конкретні анотації можуть змінюватися. У ConfigMap `pg-ha-leader` знайдіть leader та інформацію про поновлення ключа; у `pg-ha-config` — динамічну конфігурацію. Не редагуйте ці ресурси вручну.
+
+### 6.2. Перевірка local replication rule перед failover
+
+Patroni 4.1.6 визначає timeline і LSN кандидата через локальне replication-з'єднання. Перед зупинкою worker перевірте, що effective dynamic configuration містить loopback-правило:
+
+~~~bash
+# Читаємо саме dynamic configuration з DCS, а не bootstrap template у ConfigMap.
+CONTROL_POD=$(kubectl --context kind-pg-patroni-lab -n patroni-lab get pod -l app=patroni,cluster-name=pg-ha -o jsonpath='{.items[0].metadata.name}')
+kubectl --context kind-pg-patroni-lab -n patroni-lab exec "$CONTROL_POD" -- \
+  patronictl -c /etc/patroni/patroni.yml show-config pg-ha |
+  grep -F 'host replication replicator 127.0.0.1/32 scram-sha-256'
+~~~
+
+Команда має вивести правило та завершитися з кодом 0. Якщо рядка немає, **не переходьте до failover**: кандидат завершить перевірку помилками `no pg_hba.conf entry ... 127.0.0.1` і `Can not figure out my timeline`.
+
+У disposable-стенді видаліть тільки stale-кластер і повторіть розділи 3–6 з поточної версії репозиторію:
+
+~~~bash
+# Команда видаляє pg-patroni-lab, його PVC та всі дані; pg-ha-lab не зачіпається.
+kind delete cluster --name pg-patroni-lab
+kind create cluster --config part09/kind-cluster.yaml
+~~~
+
+Просте повторне застосування `03-config.yaml` не виправляє вже bootstrapped DCS. Якщо дані потрібно зберегти, змініть dynamic configuration через `patronictl edit-config`, перевірте `show-config` і лише після цього повторюйте failover.
 
 ## 7. Підготовка клієнта та перевірка реплікації
 
