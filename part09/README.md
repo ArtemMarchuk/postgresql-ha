@@ -79,11 +79,16 @@ maximum_lag_on_failover — критерій придатності кандид
 Усі команди виконуємо з кореня репозиторію у Bash. Використовуємо явний контекст для kubectl, щоб уникнути випадкових змін ручного стенда.
 
 ~~~bash
+# Перевіряємо, що кластер цієї практичної роботи ще не існує.
+kind get clusters
+
 # Створюємо окремий kind-кластер з конфігурації цього етапу.
 kind create cluster --config part09/kind-cluster.yaml
 kubectl --context kind-pg-patroni-lab get nodes -o wide
 kubectl --context kind-pg-patroni-lab get nodes -o "custom-columns=NAME:.metadata.name,POD-CIDR:.spec.podCIDR"
 ~~~
+
+У виведенні `kind get clusters` не повинно бути `pg-patroni-lab`. Ця практична робота розрахована на чистий запуск: якщо кластер із таким ім'ям уже існує, не продовжуйте за цією послідовністю, оскільки в ньому можуть залишитися PVC та dynamic configuration Patroni від попередньої спроби.
 
 Очікуємо один control-plane та два Ready worker. Стандартний kind Pod subnet — 10.244.0.0/16. У Patroni pg_hba використаємо саме цю мережу. Якщо змінили Pod subnet у kind, скоригуйте pg_hba до першого bootstrap.
 
@@ -167,7 +172,7 @@ kubectl --context kind-pg-patroni-lab auth can-i delete nodes --as=system:servic
 - `pg_hba` окремо дозволяє SCRAM replication connection для `127.0.0.1/32`: Patroni 4.1.6 використовує локальне replication-з'єднання, щоб визначити timeline і LSN кандидата перед promotion;
 - remove_data_directory_on_rewind_failure=false та remove_data_directory_on_diverged_timelines=false — не дозволяємо автоматично видаляти старий PGDATA при невдалому rewind.
 
-Після bootstrap редагування `bootstrap.dcs` у файлі не змінить діючу конфігурацію в DCS. Це стосується і списку `postgresql.pg_hba`: повторний `kubectl apply` оновить ConfigMap `patroni-settings`, але вже створений кластер продовжить використовувати стару dynamic configuration з DCS. Для чинного кластера використовуйте `patronictl edit-config` або REST API; для disposable-стенда виконайте чисту перебудову. Така поведінка описана в [Patroni — Bootstrap configuration](https://patroni.readthedocs.io/en/latest/yaml_configuration.html#bootstrap-configuration).
+`bootstrap.dcs` є початковим шаблоном: Patroni записує його в DCS під час першого bootstrap. Тому всі наведені параметри, зокрема `postgresql.pg_hba`, мають бути правильними до запуску StatefulSet. Поведінка описана в [Patroni — Bootstrap configuration](https://patroni.readthedocs.io/en/latest/yaml_configuration.html#bootstrap-configuration).
 
 Лабораторні паролі опубліковані в Secret лише для відтворення стенда. REST API має Basic auth для небезпечних операцій; HTTP без TLS, а Secret у репозиторії — не production-підхід. Не відкривайте TCP 8008 назовні.
 
@@ -219,7 +224,7 @@ kubectl --context kind-pg-patroni-lab -n patroni-lab get configmap pg-ha-config 
 
 Конкретні анотації можуть змінюватися. У ConfigMap `pg-ha-leader` знайдіть leader та інформацію про поновлення ключа; у `pg-ha-config` — динамічну конфігурацію. Не редагуйте ці ресурси вручну.
 
-### 6.2. Перевірка local replication rule перед failover
+### 6.2. Перевірка конфігурації перед failover
 
 Patroni 4.1.6 визначає timeline і LSN кандидата через локальне replication-з'єднання. Перед зупинкою worker перевірте, що effective dynamic configuration містить loopback-правило:
 
@@ -231,17 +236,7 @@ kubectl --context kind-pg-patroni-lab -n patroni-lab exec "$CONTROL_POD" -- \
   grep -F 'host replication replicator 127.0.0.1/32 scram-sha-256'
 ~~~
 
-Команда має вивести правило та завершитися з кодом 0. Якщо рядка немає, **не переходьте до failover**: кандидат завершить перевірку помилками `no pg_hba.conf entry ... 127.0.0.1` і `Can not figure out my timeline`.
-
-У disposable-стенді видаліть тільки stale-кластер і повторіть розділи 3–6 з поточної версії репозиторію:
-
-~~~bash
-# Команда видаляє pg-patroni-lab, його PVC та всі дані; pg-ha-lab не зачіпається.
-kind delete cluster --name pg-patroni-lab
-kind create cluster --config part09/kind-cluster.yaml
-~~~
-
-Просте повторне застосування `03-config.yaml` не виправляє вже bootstrapped DCS. Якщо дані потрібно зберегти, змініть dynamic configuration через `patronictl edit-config`, перевірте `show-config` і лише після цього повторюйте failover.
+Команда має вивести правило та завершитися з кодом 0. Це підтверджує, що чистий bootstrap переніс правило з маніфесту в effective dynamic configuration. Якщо рядка немає, **не переходьте до failover**: стенд не відповідає методичці, а кандидат не зможе коректно перевірити timeline і LSN перед promotion.
 
 ## 7. Підготовка клієнта та перевірка реплікації
 
